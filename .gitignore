@@ -1,0 +1,24 @@
+# .NET build output
+**/bin/
+**/obj/
+.packages/
+artifacts/
+
+# IDE and local state
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Secrets and local configuration
+**/appsettings.Local.json
+**/secrets.json
+.env
+.env.*
+!.env.example
+
+# OS files
+Thumbs.db
+.DS_Store

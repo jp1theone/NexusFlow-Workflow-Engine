@@ -1,0 +1,6 @@
+@NexusFlow.Api_HostAddress = http://localhost:5048
+
+GET {{NexusFlow.Api_HostAddress}}/health
+Accept: application/json
+
+###
