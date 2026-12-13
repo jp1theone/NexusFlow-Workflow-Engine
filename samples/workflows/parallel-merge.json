@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "name": "Parallel branches and merge",
+  "nodes": [
+    { "id": "manual", "type": "ManualTrigger", "config": {} },
+    { "id": "left", "type": "Transform", "config": { "label": "left" } },
+    { "id": "right", "type": "Transform", "config": { "label": "right" } },
+    { "id": "merge", "type": "Merge", "config": { "policy": "All" } },
+    { "id": "end", "type": "End", "config": {} }
+  ],
+  "edges": [
+    { "from": "manual", "to": "left" },
+    { "from": "manual", "to": "right" },
+    { "from": "left", "to": "merge", "toPort": "left" },
+    { "from": "right", "to": "merge", "toPort": "right" },
+    { "from": "merge", "to": "end" }
+  ]
+}

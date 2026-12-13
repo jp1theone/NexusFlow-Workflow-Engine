@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "name": "Linear starter",
+  "nodes": [
+    { "id": "manual", "type": "ManualTrigger", "config": {} },
+    { "id": "transform", "type": "Transform", "config": {} },
+    { "id": "end", "type": "End", "config": {} }
+  ],
+  "edges": [
+    { "from": "manual", "to": "transform" },
+    { "from": "transform", "to": "end" }
+  ]
+}

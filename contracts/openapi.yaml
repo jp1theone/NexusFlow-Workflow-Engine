@@ -1,0 +1,51 @@
+openapi: 3.1.0
+info:
+  title: NexusFlow API
+  version: 0.1.0
+  description: Initial shared API contract. Tenant context is authorized by server-side membership checks.
+servers:
+  - url: http://localhost:5048
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      responses:
+        '200':
+          description: API is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, const: ok }
+  /api/v1/workflows:
+    get:
+      operationId: listWorkflows
+      summary: List workflows for the authorized active tenant
+      parameters:
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Workflow list }
+        '403': { description: User is not a member of the selected tenant }
+    post:
+      operationId: createWorkflow
+      summary: Create a draft workflow
+      parameters:
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: ./workflow.schema.json }
+      responses:
+        '201': { description: Draft workflow created }
+        '400': { description: Invalid workflow definition }
+        '403': { description: User is not a member of the selected tenant }

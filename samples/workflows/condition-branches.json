@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "name": "Condition branches",
+  "nodes": [
+    { "id": "manual", "type": "ManualTrigger", "config": {} },
+    { "id": "condition", "type": "Condition", "config": { "expression": "input.approved == true" } },
+    { "id": "accepted", "type": "Transform", "config": { "label": "accepted" } },
+    { "id": "rejected", "type": "Transform", "config": { "label": "rejected" } },
+    { "id": "end", "type": "End", "config": {} }
+  ],
+  "edges": [
+    { "from": "manual", "to": "condition" },
+    { "from": "condition", "to": "accepted", "fromPort": "true" },
+    { "from": "condition", "to": "rejected", "fromPort": "false" },
+    { "from": "accepted", "to": "end" },
+    { "from": "rejected", "to": "end" }
+  ]
+}
