@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "generate:api": "dotnet tool run kiota generate --language typescript --openapi ../contracts/openapi.yaml --class-name NexusFlowApiClient --namespace-name NexusFlow.ApiClient --output src/api/generated"
+    "generate:api": "node scripts/generate-api.mjs"
   },
   "dependencies": {
     "@microsoft/kiota-bundle": "1.0.0-preview.111",

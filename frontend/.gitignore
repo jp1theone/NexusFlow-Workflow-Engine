@@ -3,3 +3,4 @@ dist/
 coverage/
 .vite/
 .pnpm-store/
+src/api/generated/

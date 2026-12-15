@@ -35,6 +35,7 @@ pnpm --dir frontend generate:api
 ```
 
 The generated TypeScript API client is written under `frontend/src/api/generated/` from `contracts/openapi.yaml`.
+The generated directory is ignored and excluded from the editor's type-check until the UI starts using the API client; the Sprint 1 editor currently works against the shared workflow schema.
 
 The API contract and workflow JSON Schema are shared with the frontend work. See [architecture overview](docs/architecture/overview.md), [workflow schema](contracts/workflow.schema.json), and [ADR-WF-003](docs/adr/ADR-WF-003-identity.md).
 
