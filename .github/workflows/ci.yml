@@ -21,3 +21,36 @@ jobs:
         run: dotnet restore NexusFlow.slnx
       - name: Build
         run: dotnet build NexusFlow.slnx --configuration Release --no-restore
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install
+        run: pnpm install --frozen-lockfile
+        working-directory: frontend
+      - name: Restore Kiota tool
+        run: dotnet tool restore
+      - name: Generate TypeScript API client
+        run: pnpm generate:api
+        working-directory: frontend
+      - name: Lint
+        run: pnpm lint
+        working-directory: frontend
+      - name: Test
+        run: pnpm test
+        working-directory: frontend
+      - name: Build
+        run: pnpm build
+        working-directory: frontend
