@@ -18,6 +18,24 @@ NexusFlow is an iPaaS B2B product whose MVP lets a tenant define, validate, publ
 
 Prerequisites: .NET 10 SDK and Docker Desktop. Start the local stack with `dotnet run --project src/NexusFlow.AppHost`. PostgreSQL and Blob Storage run locally through containers/emulators.
 
+### Workflow editor prototype
+
+The Sprint 1 Vue 3 prototype lives in `frontend/`. It uses the shared workflow JSON Schema for the starter node palette and validates exported canvas JSON against that contract.
+
+Prerequisites: Node.js 22.12 or later, pnpm 11, and the .NET SDK selected by `global.json` for Kiota client generation.
+
+```powershell
+pnpm --dir frontend install
+pnpm --dir frontend dev
+pnpm --dir frontend lint
+pnpm --dir frontend test
+pnpm --dir frontend build
+dotnet tool restore
+pnpm --dir frontend generate:api
+```
+
+The generated TypeScript API client is written under `frontend/src/api/generated/` from `contracts/openapi.yaml`.
+
 The API contract and workflow JSON Schema are shared with the frontend work. See [architecture overview](docs/architecture/overview.md), [workflow schema](contracts/workflow.schema.json), and [ADR-WF-003](docs/adr/ADR-WF-003-identity.md).
 
 ## Status
