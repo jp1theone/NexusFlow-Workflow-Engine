@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql" Version="10.0.3" />
+    <ProjectReference Include="../NexusFlow.Domain/NexusFlow.Domain.csproj" />
+    <ProjectReference Include="../NexusFlow.ExecutionCore/NexusFlow.ExecutionCore.csproj" />
+    <ProjectReference Include="../NexusFlow.Validator/NexusFlow.Validator.csproj" />
+    <EmbeddedResource Include="Migrations/*.sql" />
+  </ItemGroup>
+</Project>

@@ -5,10 +5,11 @@ public enum RunStatus
     Queued,
     Running,
     Waiting,
-    Succeeded,
+    WaitingUnknown,
+    Completed,
     Failed,
-    Canceled,
-    Unknown
+    TimedOut,
+    Cancelled
 }
 
 public enum StepStatus
@@ -20,7 +21,8 @@ public enum StepStatus
     Succeeded,
     Failed,
     Skipped,
-    Unknown
+    Unknown,
+    Cancelled
 }
 
 public sealed record StepOutcome(string NodeId, StepStatus Status, DateTimeOffset? RunAt = null);

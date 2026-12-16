@@ -2,9 +2,11 @@
   <Project Path="src/NexusFlow.Domain/NexusFlow.Domain.csproj" />
   <Project Path="src/NexusFlow.Validator/NexusFlow.Validator.csproj" />
   <Project Path="src/NexusFlow.ExecutionCore/NexusFlow.ExecutionCore.csproj" />
+  <Project Path="src/NexusFlow.EngineSpike/NexusFlow.EngineSpike.csproj" />
   <Project Path="src/NexusFlow.Scheduler/NexusFlow.Scheduler.csproj" />
   <Project Path="src/NexusFlow.Worker/NexusFlow.Worker.csproj" />
   <Project Path="src/NexusFlow.Api/NexusFlow.Api.csproj" />
   <Project Path="src/NexusFlow.ServiceDefaults/NexusFlow.ServiceDefaults.csproj" />
   <Project Path="src/NexusFlow.AppHost/NexusFlow.AppHost.csproj" />
+  <Project Path="tests/NexusFlow.EngineSpike.Tests/NexusFlow.EngineSpike.Tests.csproj" />
 </Solution>
