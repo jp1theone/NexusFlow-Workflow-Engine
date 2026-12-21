@@ -9,4 +9,5 @@
   <Project Path="src/NexusFlow.ServiceDefaults/NexusFlow.ServiceDefaults.csproj" />
   <Project Path="src/NexusFlow.AppHost/NexusFlow.AppHost.csproj" />
   <Project Path="tests/NexusFlow.EngineSpike.Tests/NexusFlow.EngineSpike.Tests.csproj" />
+  <Project Path="tools/NexusFlow.SprintHarness/NexusFlow.SprintHarness.csproj" />
 </Solution>

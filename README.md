@@ -37,6 +37,19 @@ pnpm --dir frontend generate:api
 The generated TypeScript API client is written under `frontend/src/api/generated/` from `contracts/openapi.yaml`.
 The generated directory is ignored and excluded from the editor's type-check until the UI starts using the API client; the Sprint 1 editor currently works against the shared workflow schema.
 
+### Sprint 2 recovery and tenant-load harness
+
+The harness in `tools/NexusFlow.SprintHarness/` exercises the isolated Sprint 2 engine spike against a dedicated PostgreSQL database. It queues 25 linear workflows for one tenant and 10 for another, then kills a child process while its HTTP adapter is in flight. PUT recovery must reuse its idempotency key and advance its fencing token; ambiguous POST recovery must become `Unknown`.
+
+Use a disposable database because each run leaves its execution history in the spike tables:
+
+```powershell
+$env:NEXUSFLOW_POSTGRES_CONNECTION_STRING = "Host=localhost;Port=5432;Database=nexusflow_harness;Username=postgres;Password=postgres"
+dotnet run --project tools/NexusFlow.SprintHarness -- run
+```
+
+The harness uses a blocking fake HTTP adapter and does not send network requests. It does not validate a real network partition or production worker behavior; the spike remains isolated from the production runtime.
+
 The API contract and workflow JSON Schema are shared with the frontend work. See [architecture overview](docs/architecture/overview.md), [workflow schema](contracts/workflow.schema.json), and [ADR-WF-003](docs/adr/ADR-WF-003-identity.md).
 
 ## Status
