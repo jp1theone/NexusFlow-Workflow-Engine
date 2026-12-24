@@ -49,6 +49,7 @@ dotnet run --project tools/NexusFlow.SprintHarness -- run
 ```
 
 The harness uses a blocking fake HTTP adapter and does not send network requests. It does not validate a real network partition or production worker behavior; the spike remains isolated from the production runtime.
+The CI build runs this harness against its dedicated PostgreSQL service after the engine spike tests.
 
 The API contract and workflow JSON Schema are shared with the frontend work. See [architecture overview](docs/architecture/overview.md), [workflow schema](contracts/workflow.schema.json), and [ADR-WF-003](docs/adr/ADR-WF-003-identity.md).
 
