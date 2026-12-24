@@ -79,6 +79,10 @@ public sealed class PostgresSpikeTests
         Assert.IsNotNull(second);
         Assert.AreNotEqual(first.TenantId, second.TenantId,
             "A tenant with queued work must progress before a tenant receives a second claim.");
+        Assert.IsTrue(await store.CompleteStepAsync(first, first.Input));
+        Assert.IsTrue(await store.CompleteStepAsync(second, second.Input));
+        while (await store.ClaimNextAsync("worker-drain", TimeSpan.FromSeconds(5)) is { } claim)
+            Assert.IsTrue(await store.CompleteStepAsync(claim, claim.Input));
     }
 
     [TestMethod]
