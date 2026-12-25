@@ -8,12 +8,13 @@ const frontendDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const repositoryDirectory = resolve(frontendDirectory, '..')
 const openApiPath = resolve(repositoryDirectory, 'contracts/openapi.yaml')
 const workflowSchemaPath = resolve(repositoryDirectory, 'contracts/workflow.schema.json')
-const externalReference = '            schema: { $ref: ./workflow.schema.json }'
+const externalReference = /^([ \t]*)([A-Za-z0-9_-]+): \{ \$ref: \.\/workflow\.schema\.json \}$/gm
 
 const openApi = readFileSync(openApiPath, 'utf8')
-if (openApi.split(externalReference).length !== 2) {
-  throw new Error('Expected exactly one OpenAPI reference to workflow.schema.json.')
+if (!externalReference.test(openApi)) {
+  throw new Error('Expected an OpenAPI reference to workflow.schema.json.')
 }
+externalReference.lastIndex = 0
 
 const workflowSchema = JSON.parse(readFileSync(workflowSchemaPath, 'utf8'))
 const bundledSchema = JSON.parse(JSON.stringify(workflowSchema))
@@ -24,13 +25,15 @@ delete bundledSchema.$defs
 bundledSchema.properties.nodes.items = definitions.node
 bundledSchema.properties.edges.items = definitions.edge
 
-const inlineSchema = JSON.stringify(bundledSchema, null, 2)
-  .split('\n')
-  .map((line) => `              ${line}`)
-  .join('\n')
-const bundledOpenApi = openApi.replace(
+const bundledOpenApi = openApi.replaceAll(
   externalReference,
-  `            schema:\n${inlineSchema}`,
+  (_, indentation, property) => {
+    const inlineSchema = JSON.stringify(bundledSchema, null, 2)
+      .split('\n')
+      .map((line) => `${indentation}  ${line}`)
+      .join('\n')
+    return `${indentation}${property}:\n${inlineSchema}`
+  },
 )
 
 const temporaryDirectory = mkdtempSync(resolve(tmpdir(), 'nexusflow-openapi-'))

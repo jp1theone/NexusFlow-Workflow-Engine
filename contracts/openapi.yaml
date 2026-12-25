@@ -29,9 +29,36 @@ paths:
           name: X-Tenant-Id
           required: true
           schema: { type: string, format: uuid }
+        - in: query
+          name: cursor
+          required: false
+          schema: { type: string, minLength: 1, maxLength: 2048 }
+        - in: query
+          name: limit
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
       responses:
-        '200': { description: Workflow list }
-        '403': { description: User is not a member of the selected tenant }
+        '200':
+          description: Cursor-paged workflow list for the selected tenant
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkflowPage' }
+        '400':
+          description: X-Tenant-Id or cursor is invalid
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+        '401':
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+        '403':
+          description: User is not a member of the selected tenant
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+      security: [{ bearerAuth: [] }]
     post:
       operationId: createWorkflow
       summary: Create a draft workflow
@@ -46,6 +73,128 @@ paths:
           application/json:
             schema: { $ref: ./workflow.schema.json }
       responses:
-        '201': { description: Draft workflow created }
-        '400': { description: Invalid workflow definition }
+        '201':
+          description: Draft workflow created
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkflowDraft' }
+        '400':
+          description: Invalid workflow definition
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+        '401':
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+        '403':
+          description: User is not a member of the selected tenant
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+      security: [{ bearerAuth: [] }]
+  /api/v1/workflows/{workflowId}:
+    parameters:
+      - in: header
+        name: X-Tenant-Id
+        required: true
+        schema: { type: string, format: uuid }
+      - in: path
+        name: workflowId
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getWorkflow
+      summary: Get a draft workflow for the authorized active tenant
+      responses:
+        '200':
+          description: Workflow draft
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkflowDraft' }
+        '401': { description: Missing or invalid access token }
         '403': { description: User is not a member of the selected tenant }
+        '404': { description: Workflow does not exist in the selected tenant }
+      security: [{ bearerAuth: [] }]
+  /api/v1/workflows/{workflowId}/draft:
+    parameters:
+      - in: header
+        name: X-Tenant-Id
+        required: true
+        schema: { type: string, format: uuid }
+      - in: path
+        name: workflowId
+        required: true
+        schema: { type: string, format: uuid }
+    put:
+      operationId: updateWorkflowDraft
+      summary: Replace a draft using optimistic concurrency
+      parameters:
+        - in: header
+          name: If-Match
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: ./workflow.schema.json }
+      responses:
+        '200':
+          description: Draft saved
+          headers:
+            ETag: { schema: { type: string } }
+        '400': { description: Invalid workflow definition }
+        '401': { description: Missing or invalid access token }
+        '403': { description: User is not a member of the selected tenant }
+        '404': { description: Workflow does not exist in the selected tenant }
+        '412': { description: If-Match does not match the current draft ETag }
+      security: [{ bearerAuth: [] }]
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ProblemDetails:
+      type: object
+      required: [title, status]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        traceId: { type: string }
+    WorkflowDraft:
+      type: object
+      additionalProperties: false
+      required: [workflowId, definition, createdAt, updatedAt]
+      properties:
+        workflowId: { type: string, format: uuid }
+        definition: { $ref: ./workflow.schema.json }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    WorkflowSummary:
+      type: object
+      additionalProperties: false
+      required: [workflowId, name, updatedAt]
+      properties:
+        workflowId: { type: string, format: uuid }
+        name: { type: string }
+        updatedAt: { type: string, format: date-time }
+    WorkflowPage:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/WorkflowSummary' }
+        nextCursor: { type: [string, 'null'] }
