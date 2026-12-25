@@ -21,28 +21,26 @@ public sealed class DatabaseMigrator(NpgsqlDataSource dataSource)
             await lockCommand.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
         }
 
-        await using var check = new NpgsqlCommand(
-            "SELECT EXISTS (SELECT 1 FROM nexusflow_schema_migrations WHERE version = 1)", connection, transaction);
-        if ((bool)(await check.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) ?? false))
+        for (var version = 1; version <= 2; version++)
         {
-            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-            return;
-        }
+            await using var check = new NpgsqlCommand(
+                "SELECT EXISTS (SELECT 1 FROM nexusflow_schema_migrations WHERE version = @version)", connection, transaction);
+            check.Parameters.AddWithValue("version", version);
+            if ((bool)(await check.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) ?? false))
+                continue;
 
-        var assembly = typeof(DatabaseMigrator).Assembly;
-        await using var migration = assembly.GetManifestResourceStream(
-            "NexusFlow.Persistence.Migrations.001_initial_tenant_schema.sql")
-            ?? throw new InvalidOperationException("Initial tenant schema migration was not embedded.");
-        using var reader = new StreamReader(migration);
-        var sql = await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
-        await using (var apply = new NpgsqlCommand(sql, connection, transaction))
-        {
-            await apply.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
-        }
+            var resource = version == 1 ? "001_initial_tenant_schema.sql" : "002_subject_tenant_lookup.sql";
+            await using var migration = typeof(DatabaseMigrator).Assembly.GetManifestResourceStream(
+                "NexusFlow.Persistence.Migrations." + resource)
+                ?? throw new InvalidOperationException("Migration was not embedded: " + resource);
+            using var reader = new StreamReader(migration);
+            var sql = await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
+            await using (var apply = new NpgsqlCommand(sql, connection, transaction))
+                await apply.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
 
-        await using (var record = new NpgsqlCommand(
-                         "INSERT INTO nexusflow_schema_migrations (version) VALUES (1)", connection, transaction))
-        {
+            await using var record = new NpgsqlCommand(
+                "INSERT INTO nexusflow_schema_migrations (version) VALUES (@version)", connection, transaction);
+            record.Parameters.AddWithValue("version", version);
             await record.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
         }
 

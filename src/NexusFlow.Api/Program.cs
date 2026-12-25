@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using NexusFlow.Api.Authentication;
 using NexusFlow.Persistence;
 using Npgsql;
+using NexusFlow.Api.Workflows;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
@@ -44,6 +45,7 @@ else
         });
 }
 builder.Services.AddAuthorization();
+builder.Services.AddProblemDetails();
 
 var connectionString = builder.Configuration.GetConnectionString("nexusflow");
 if (useDevelopmentIdentity && string.IsNullOrWhiteSpace(connectionString))
@@ -63,6 +65,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddSingleton(dataSource);
     builder.Services.AddSingleton<TenantMembershipRepository>();
     builder.Services.AddSingleton<DatabaseMigrator>();
+    builder.Services.AddSingleton<WorkflowRepository>();
 }
 
 var app = builder.Build();
@@ -73,6 +76,22 @@ if (app.Environment.IsDevelopment()
     await migrator.ApplyAsync();
 }
 
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+app.Use(async (context, next) =>
+{
+    var supplied = context.Request.Headers["X-Correlation-Id"].FirstOrDefault();
+    var correlationId = supplied is { Length: > 0 and <= 64 }
+        && supplied.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.')
+        ? supplied : Guid.NewGuid().ToString("N");
+    context.TraceIdentifier = correlationId;
+    context.Response.OnStarting(() =>
+    {
+        context.Response.Headers["X-Correlation-Id"] = correlationId;
+        return Task.CompletedTask;
+    });
+    await next(context);
+});
 app.UseAuthentication();
 if (app.Services.GetService<TenantMembershipRepository>() is not null)
 {
@@ -80,5 +99,7 @@ if (app.Services.GetService<TenantMembershipRepository>() is not null)
 }
 app.UseAuthorization();
 app.MapDefaultEndpoints();
+if (app.Services.GetService<WorkflowRepository>() is not null)
+    app.MapWorkflowEndpoints();
 
 app.Run();

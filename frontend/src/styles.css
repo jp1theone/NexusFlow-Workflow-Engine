@@ -72,9 +72,20 @@ button { cursor: pointer; }
 .validation-badge.invalid { border-color: #f2d1d5; color: #b34552; background: #fff6f6; }
 .validation-errors { margin: 0 0 10px; padding-left: 18px; color: #a53d4a; font-size: 11px; }
 .export-panel pre { max-height: 260px; overflow: auto; margin: 0; padding: 13px; border-radius: 7px; color: #c9d7f2; background: #172235; font: 11px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.session-bar, .tenant-select { display: flex; align-items: center; gap: 10px; }
+.session-bar input, .tenant-select select { min-height: 34px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: #303b4c; }
+.session-error { position: absolute; z-index: 3; right: 20px; top: 55px; padding: 8px 12px; border-radius: 7px; background: #fff1f1; color: #a53d4a; }
+.workflow-list { display: grid; gap: 7px; margin-bottom: 24px; }
+.workflow-message { margin: 0 0 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 7px; background: white; }
+button:disabled { opacity: .55; cursor: not-allowed; }
 
 @media (max-width: 760px) {
   .topbar { height: 58px; padding: 0 16px; }
+  .session-bar, .tenant-select { gap: 4px; }
+  .tenant-select { font-size: 11px; }
+  .tenant-select select { max-width: 110px; }
+  .session-bar input { width: 105px; }
+  .toolbar-actions { flex-wrap: wrap; }
   .workspace { grid-template-columns: 1fr; }
   .palette-panel { padding: 17px 16px 12px; border-right: 0; border-bottom: 1px solid var(--line); }
   .palette-panel h1 { font-size: 17px; }
