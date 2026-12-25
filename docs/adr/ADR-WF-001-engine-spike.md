@@ -20,11 +20,11 @@ La recuperación de un worker vencido distingue:
 2. Con intención y método HTTP idempotente (`GET`, `HEAD`, `OPTIONS`, `TRACE`, `PUT`, `DELETE`) o destino que garantice una `Idempotency-Key` estable: reintentar con la misma clave.
 3. Con intención y operación no idempotente: marcar el paso `Unknown`; no repetir automáticamente.
 
-La cola se considera aceptada solo cuando la evidencia automatizada de los escenarios veto 2, 3, 11 y 12 pasa. Si falla un veto, se rediseña o reestima la cola PostgreSQL; la decisión de motor propio permanece.
+La cola se considera aceptada solo cuando CI ejecuta y aprueba la evidencia automatizada de los escenarios veto 2, 3, 11 y 12, incluida la caída de proceso del harness Junior y el corte TCP del test Senior. Si falla un veto, se rediseña o reestima la cola PostgreSQL; la decisión de motor propio permanece.
 
 ## Evidencia del Sprint 2
 
-El prototipo y sus escenarios reproducibles están descritos en [Sprint 2 engine spike](../spikes/sprint-2-engine-spike.md). La PR no debe marcar este ADR como validado hasta que CI adjunte resultados de PostgreSQL y el harness de caída/carga del Junior cubra el proceso real y los dos tenants.
+El prototipo y sus escenarios reproducibles están descritos en [Sprint 2 engine spike](../spikes/sprint-2-engine-spike.md). El ADR queda pendiente hasta que CI ejecute los tests PostgreSQL y se revise el harness de caída/carga del Junior.
 
 ## Consecuencias y límites conocidos
 

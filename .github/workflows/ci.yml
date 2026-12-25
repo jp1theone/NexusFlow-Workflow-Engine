@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feat/sprint-*']
   pull_request:
-    branches: [main]
+    branches: [main, 'feat/sprint-*']
 
 permissions:
   contents: read
@@ -36,6 +36,10 @@ jobs:
         run: dotnet build NexusFlow.slnx --configuration Release --no-restore
       - name: Test engine spike
         run: dotnet test tests/NexusFlow.EngineSpike.Tests/NexusFlow.EngineSpike.Tests.csproj --configuration Release --no-build
+        env:
+          NEXUSFLOW_POSTGRES_CONNECTION_STRING: "Host=localhost;Port=5432;Database=nexusflow;Username=postgres;Password=postgres"
+      - name: Test tenant persistence and RLS
+        run: dotnet test tests/NexusFlow.Persistence.Tests/NexusFlow.Persistence.Tests.csproj --configuration Release --no-build
         env:
           NEXUSFLOW_POSTGRES_CONNECTION_STRING: "Host=localhost;Port=5432;Database=nexusflow;Username=postgres;Password=postgres"
       - name: Run Sprint 2 process-crash and tenant-load harness

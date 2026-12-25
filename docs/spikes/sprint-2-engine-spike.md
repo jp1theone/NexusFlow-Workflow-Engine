@@ -20,9 +20,9 @@ Probar el intérprete mínimo del motor propio y si PostgreSQL puede sostener la
 | 3. Caída durante actividad | No duplicar a ciegas un efecto externo ambiguo. | `PUT` reintenta con la misma clave; `POST` pasa a `Unknown`; fencing rechaza la escritura tardía. |
 | 10. ForEach | Hasta 100 elementos, concurrencia de 5 y orden de resultados estable. | Prueba unitaria de `ForEachExecutor`; el cuerpo no se representa todavía como pasos durables por item. |
 | 11. Equidad entre tenants | Un tenant competidor progresa aunque otro tenga backlog. | La prueba de integración confirma que un segundo tenant reclama antes de una segunda tarea del primero. Requiere además harness de carga del Junior. |
-| 12. PostgreSQL desconectado durante llamada externa | La llamada no mantiene una transacción y el resultado incierto se recupera según idempotencia. | Se persiste intención antes de invocar el adaptador; recuperación/fencing se comprueba con leases. El corte de red real requiere el harness del Junior. |
+| 12. PostgreSQL desconectado durante llamada externa | La llamada externa queda fuera de la transacción; al fallar el guardado, el paso se recupera con la misma clave idempotente. | `DatabaseAccessLossDuringExternalCallRecoversWithSameIdempotencyKey` bloquea conexiones TCP del worker mientras el adaptador está detenido, fuerza el fallo al guardar y comprueba recuperación con un solo efecto simulado. |
 
-Los escenarios 2, 3, 11 y 12 son veto según la v0.6. La evidencia del test automatizado no sustituye la caída de proceso ni la prueba de carga de dos tenants asignadas al Junior. ADR-WF-001 queda pendiente hasta que ambas evidencias estén disponibles.
+Los escenarios 2, 3, 11 y 12 son veto según la v0.6. Las pruebas automatizadas del spike cubren leases vencidos, resultado ambiguo, equidad y corte TCP de conexiones durante la llamada. El harness del Junior aporta la terminación de un proceso hijo y una carga de dos tenants en serie; no mide concurrencia de workers. ADR-WF-001 queda pendiente hasta que CI ejecute todas las pruebas y se revise la evidencia del harness.
 
 ## Ejecución
 

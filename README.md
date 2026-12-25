@@ -53,6 +53,16 @@ The CI build runs this harness against its dedicated PostgreSQL service after th
 
 The API contract and workflow JSON Schema are shared with the frontend work. See [architecture overview](docs/architecture/overview.md), [workflow schema](contracts/workflow.schema.json), and [ADR-WF-003](docs/adr/ADR-WF-003-identity.md).
 
+### Sprint 3 tenant foundation
+
+`src/NexusFlow.Persistence/` contains the first versioned PostgreSQL migration, domain persistence records, tenant-scoped transaction helper, and active membership lookup. The migration creates tenant, membership, PlanLimits, workflow/version, execution/step, and idempotency tables with composite tenant keys and forced RLS. In local Aspire development the API applies the migration on startup.
+
+Production requires an Entra authority and API audience (`Authentication__Authority`, `Authentication__Audience`) plus `ConnectionStrings__nexusflow`. Apply database migrations through the deployment migration step before starting API/Worker. The database login for the API must be a member of `nexusflow_app`, and the Worker login must be a member of `nexusflow_worker`; neither login should own the tables. Configure the client to send `X-Tenant-Id` after the API verifies the bearer token's `sub` against an active membership.
+
+For isolated local API work only, set `Authentication__Development__AllowHeaderIdentity=true` in the Development environment and send `X-Development-Subject`. This scheme is not registered outside Development. It is not an Entra login substitute.
+
+PostgreSQL integration tests require `NEXUSFLOW_POSTGRES_CONNECTION_STRING`; CI runs them against its PostgreSQL service. See [ADR-WF-004](docs/adr/ADR-WF-004-tenant-isolation.md) and [ADR-WF-009](docs/adr/ADR-WF-009-retention.md).
+
 ## Status
 
 Initial foundation. Queue technology, deployment infrastructure, and production identity integration are documented decisions or pending validation; they are not represented as completed features.

@@ -4,15 +4,32 @@ using NexusFlow.ExecutionCore;
 namespace NexusFlow.EngineSpike;
 
 /// <summary>Minimal interpreter for the node subset exercised by the Sprint 2 spike.</summary>
-public sealed class SpikeWorker(PostgresSpikeStore store, string workerId, ISpikeExternalCall externalCall)
+public sealed class SpikeWorker
 {
-    private readonly string _workerId = string.IsNullOrWhiteSpace(workerId)
-        ? throw new ArgumentException("Worker id is required.", nameof(workerId))
-        : workerId;
+    private readonly PostgresSpikeStore _store;
+    private readonly ISpikeExternalCall _externalCall;
+    private readonly TimeSpan _leaseDuration;
+    private readonly string _workerId;
+
+    public SpikeWorker(
+        PostgresSpikeStore store,
+        string workerId,
+        ISpikeExternalCall externalCall,
+        TimeSpan? leaseDuration = null)
+    {
+        _store = store ?? throw new ArgumentNullException(nameof(store));
+        _externalCall = externalCall ?? throw new ArgumentNullException(nameof(externalCall));
+        _workerId = string.IsNullOrWhiteSpace(workerId)
+            ? throw new ArgumentException("Worker id is required.", nameof(workerId))
+            : workerId;
+        _leaseDuration = leaseDuration ?? TimeSpan.FromSeconds(30);
+        if (_leaseDuration <= TimeSpan.Zero)
+            throw new ArgumentOutOfRangeException(nameof(leaseDuration), "Lease duration must be positive.");
+    }
 
     public async Task<bool> RunOneAsync(CancellationToken cancellationToken = default)
     {
-        var claim = await store.ClaimNextAsync(_workerId, TimeSpan.FromSeconds(30), cancellationToken)
+        var claim = await _store.ClaimNextAsync(_workerId, _leaseDuration, cancellationToken)
             .ConfigureAwait(false);
         if (claim is null)
             return false;
@@ -26,9 +43,9 @@ public sealed class SpikeWorker(PostgresSpikeStore store, string workerId, ISpik
                 output = SpikeJson.Clone(claim.Input);
                 break;
             case "HttpRequest":
-                if (!await store.MarkExternalIntentAsync(claim, cancellationToken).ConfigureAwait(false))
+                if (!await _store.MarkExternalIntentAsync(claim, cancellationToken).ConfigureAwait(false))
                     return true; // Lease was lost before the side effect; a later claim will recover it.
-                output = await externalCall.SendAsync(
+                output = await _externalCall.SendAsync(
                     claim.IdempotencyKey ?? throw new InvalidOperationException("HTTP node has no stable idempotency key."),
                     claim.Input,
                     cancellationToken).ConfigureAwait(false);
@@ -47,7 +64,7 @@ public sealed class SpikeWorker(PostgresSpikeStore store, string workerId, ISpik
                 throw new InvalidOperationException($"Unsupported spike node '{claim.NodeType}'.");
         }
 
-        await store.CompleteStepAsync(claim, output, cancellationToken).ConfigureAwait(false);
+        await _store.CompleteStepAsync(claim, output, cancellationToken).ConfigureAwait(false);
         return true;
     }
 }

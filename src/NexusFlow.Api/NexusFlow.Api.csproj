@@ -7,11 +7,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.8" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.8" />
+    <PackageReference Include="Microsoft.OpenApi" Version="2.7.6" />
     <ProjectReference Include="../NexusFlow.Domain/NexusFlow.Domain.csproj" />
     <ProjectReference Include="../NexusFlow.Validator/NexusFlow.Validator.csproj" />
     <ProjectReference Include="../NexusFlow.ExecutionCore/NexusFlow.ExecutionCore.csproj" />
     <ProjectReference Include="../NexusFlow.ServiceDefaults/NexusFlow.ServiceDefaults.csproj" />
+    <ProjectReference Include="../NexusFlow.Persistence/NexusFlow.Persistence.csproj" />
   </ItemGroup>
 
 </Project>
