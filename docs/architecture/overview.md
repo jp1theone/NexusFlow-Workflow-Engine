@@ -6,7 +6,11 @@ NexusFlow is a B2B iPaaS for connecting tenant business systems with configurabl
 
 ## Runtime shape
 
-The API and Worker are separate .NET processes in a modular solution. Domain owns workflow and run concepts; Validator checks graph structure and limits; ExecutionCore applies node and run semantics; Scheduler claims due work; API handles authenticated commands and queries; Worker drives background execution. PostgreSQL is the durable source of truth. Whether PostgreSQL also serves as the queue is pending ADR-WF-001's spike; the AppHost's local PostgreSQL is only development infrastructure.
+The API and Worker are separate .NET processes in a modular solution. Domain owns workflow and run concepts; Validator checks graph structure and limits; ExecutionCore applies node and run semantics; Scheduler claims due work; API handles authenticated commands and queries; Worker drives background execution. PostgreSQL is the durable source of truth. Its initial use as the queue is subject to the Sprint 2 evidence in ADR-WF-001.
+
+## Tenant data access
+
+The API validates Entra access tokens. A private API request selects the active tenant using `X-Tenant-Id`; the server requires an Active membership for the authenticated `sub` before it passes a tenant context to application code. Tenant data access occurs in a short PostgreSQL transaction with `SET LOCAL ROLE` and transaction-local `app.tenant_id`; Row-Level Security is forced on tenant-owned tables. The API and Worker use separate restricted database roles. The local development identity header is available only when `Authentication:Development:AllowHeaderIdentity=true` in the Development environment.
 
 ## Graph activation and skipped propagation
 
