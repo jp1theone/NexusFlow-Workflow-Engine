@@ -6,6 +6,26 @@ info:
 servers:
   - url: http://localhost:5048
 paths:
+  /api/tenants:
+    get:
+      operationId: listMyTenants
+      summary: List active memberships for the authenticated subject
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Active tenants for the current subject
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [tenantId, displayName, role]
+                  properties:
+                    tenantId: { type: string, format: uuid }
+                    displayName: { type: string }
+                    role: { type: string, enum: [Owner, Admin, Builder, Operator, Viewer] }
+        '401': { description: Missing or invalid access token }
   /health:
     get:
       operationId: getHealth
@@ -149,6 +169,11 @@ paths:
           description: Draft saved
           headers:
             ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkflowDraft' }
+        '400': { description: Invalid definition or missing or invalid If-Match }
+        '403': { description: Membership or editing permission required }
         '400': { description: Invalid workflow definition }
         '401': { description: Missing or invalid access token }
         '403': { description: User is not a member of the selected tenant }

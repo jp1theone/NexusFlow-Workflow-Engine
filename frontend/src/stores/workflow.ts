@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { Edge, Node } from '@xyflow/vue'
-import type { WorkflowNodeType } from '../workflow/contract'
+import type { WorkflowDocument, WorkflowNodeType } from '../workflow/contract'
 
 export interface CanvasNodeData extends Record<string, unknown> {
   label: string
@@ -37,10 +37,8 @@ export const useWorkflowStore = defineStore('workflow', () => {
     { id: 'manual-transform', source: 'manual', target: 'transform', animated: false },
     { id: 'transform-end', source: 'transform', target: 'end', animated: false },
   ])
-  const nextNodeId = ref(1)
-
   function addNode(type: WorkflowNodeType, position: { x: number; y: number }) {
-    const id = `node-${nextNodeId.value++}`
+    const id = 'node-' + crypto.randomUUID()
     nodes.value = [...nodes.value, {
       id,
       position,
@@ -52,10 +50,22 @@ export const useWorkflowStore = defineStore('workflow', () => {
     name.value = 'Mi primer workflow'
     nodes.value = []
     edges.value = []
-    nextNodeId.value = 1
   }
 
-  return { name, nodes, edges, addNode, reset }
+  function load(document: WorkflowDocument) {
+    name.value = document.name
+    nodes.value = document.nodes.map((node, index) => ({
+      id: node.id,
+      position: { x: 140 + (index % 4) * 200, y: 100 + Math.floor(index / 4) * 140 },
+      data: { label: typeLabel(node.type), workflowType: node.type, config: node.config },
+    }))
+    edges.value = document.edges.map((edge, index) => ({
+      id: 'edge-' + index, source: edge.from, target: edge.to,
+      sourceHandle: edge.fromPort, targetHandle: edge.toPort,
+    }))
+  }
+
+  return { name, nodes, edges, addNode, reset, load }
 })
 
 function typeLabel(type: WorkflowNodeType): string {

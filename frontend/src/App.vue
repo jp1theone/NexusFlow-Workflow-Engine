@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import SessionBar from './components/SessionBar.vue'
+</script>
+
 <template>
   <div class="app-shell">
     <header class="topbar">
@@ -9,7 +13,7 @@
         <span class="brand-mark">N</span>
         <span>Nexus<span class="brand-accent">Flow</span></span>
       </RouterLink>
-      <span class="prototype-badge">Prototipo Sprint 1</span>
+      <SessionBar />
     </header>
     <RouterView />
   </div>
