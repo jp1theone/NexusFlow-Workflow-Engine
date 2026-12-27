@@ -63,6 +63,31 @@ For isolated local API work only, set `Authentication__Development__AllowHeaderI
 
 PostgreSQL integration tests require `NEXUSFLOW_POSTGRES_CONNECTION_STRING`; CI runs them against its PostgreSQL service. See [ADR-WF-004](docs/adr/ADR-WF-004-tenant-isolation.md) and [ADR-WF-009](docs/adr/ADR-WF-009-retention.md).
 
+### Sprint 3 workflow drafts and sign in
+
+The editor lists active memberships, selects a tenant, and lists or opens drafts. Builders, Admins and Owners can create and save drafts. Updates send the returned ETag in `If-Match`; a 412 response requires reloading the draft before saving. Drafts may contain incomplete graphs.
+
+For Entra, register the frontend as a SPA with its origin plus `/` as redirect URI, and configure the API's exposed delegated scope. Set these variables in `frontend/.env.local`:
+
+```dotenv
+VITE_ENTRA_CLIENT_ID=<spa-application-id>
+VITE_ENTRA_TENANT_ID=<directory-id>
+VITE_ENTRA_API_SCOPE=api://<api-application-id>/<scope>
+```
+
+Configure the API's `Authentication__Authority` and `Authentication__Audience` for the same API registration. The browser uses authorization code with PKCE and sends the access token to the API. Sign in again when the token expires.
+
+For local development, set `VITE_AUTH_MODE=development` in `frontend/.env.local` and enable `Authentication__Development__AllowHeaderIdentity=true` on the API in Development. Seed a tenant and an active membership using a privileged local database connection after migrations; use the same subject entered in the editor:
+
+```sql
+INSERT INTO tenants (tenant_id, display_name)
+VALUES ('11111111-1111-4111-8111-111111111111', 'Tenant local');
+INSERT INTO tenant_memberships (tenant_id, subject_id, role, status)
+VALUES ('11111111-1111-4111-8111-111111111111', 'local-builder', 'Builder', 'Active');
+```
+
+Run `pnpm --dir frontend dev`. The Vite proxy defaults to `http://localhost:5048`; set `NEXUSFLOW_API_URL` to the API address if it differs. In production serve the frontend and API under the same origin or configure an appropriate reverse proxy. Development identity is available only in Development.
+
 ## Status
 
 Initial foundation. Queue technology, deployment infrastructure, and production identity integration are documented decisions or pending validation; they are not represented as completed features.

@@ -42,6 +42,8 @@ jobs:
         run: dotnet test tests/NexusFlow.Persistence.Tests/NexusFlow.Persistence.Tests.csproj --configuration Release --no-build
         env:
           NEXUSFLOW_POSTGRES_CONNECTION_STRING: "Host=localhost;Port=5432;Database=nexusflow;Username=postgres;Password=postgres"
+      - name: Test tenant workflow API
+        run: dotnet test tests/NexusFlow.Api.Tests/NexusFlow.Api.Tests.csproj --configuration Release --no-build
       - name: Run Sprint 2 process-crash and tenant-load harness
         run: dotnet run --project tools/NexusFlow.SprintHarness/NexusFlow.SprintHarness.csproj --configuration Release --no-build -- run
         env:
