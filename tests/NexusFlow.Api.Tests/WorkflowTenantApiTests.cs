@@ -87,6 +87,30 @@ public sealed class WorkflowTenantApiTests
     }
 
     [TestMethod]
+    public async Task NodeCatalogRequiresAuthenticationButNotAnActiveTenant()
+    {
+        using var request = Request("GET", "/api/v1/node-types", _builderSubject);
+        using var response = await _client!.SendAsync(request);
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+
+        var descriptors = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.AreEqual(9, descriptors.GetArrayLength());
+        var condition = descriptors.EnumerateArray().Single(item => item.GetProperty("nodeType").GetString() == "Condition");
+        CollectionAssert.AreEquivalent(
+            new[] { "true", "false", "onError" },
+            condition.GetProperty("outputPorts").EnumerateArray().Select(port => port.GetProperty("name").GetString()).ToArray());
+        Assert.AreEqual("https://json-schema.org/draft/2020-12/schema",
+            condition.GetProperty("configSchema").GetProperty("$schema").GetString());
+    }
+
+    [TestMethod]
+    public async Task NodeCatalogRejectsAnonymousRequests()
+    {
+        using var response = await _client!.GetAsync("/api/v1/node-types");
+        Assert.AreEqual(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [TestMethod]
     public async Task TenantSelectionAndDraftCrudEnforceMembershipRoleAndEtag()
     {
         using var tenantList = Request("GET", "/api/tenants", _builderSubject);

@@ -1,6 +1,7 @@
 <Solution>
   <Project Path="src/NexusFlow.Domain/NexusFlow.Domain.csproj" />
   <Project Path="src/NexusFlow.Validator/NexusFlow.Validator.csproj" />
+  <Project Path="src/NexusFlow.NodeRegistry/NexusFlow.NodeRegistry.csproj" />
   <Project Path="src/NexusFlow.ExecutionCore/NexusFlow.ExecutionCore.csproj" />
   <Project Path="src/NexusFlow.EngineSpike/NexusFlow.EngineSpike.csproj" />
   <Project Path="src/NexusFlow.Scheduler/NexusFlow.Scheduler.csproj" />

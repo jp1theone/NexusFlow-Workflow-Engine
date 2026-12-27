@@ -26,6 +26,21 @@ paths:
                     displayName: { type: string }
                     role: { type: string, enum: [Owner, Admin, Builder, Operator, Viewer] }
         '401': { description: Missing or invalid access token }
+  /api/v1/node-types:
+    get:
+      operationId: listNodeTypes
+      summary: List built-in node descriptors and JSON Schema 2020-12 configuration schemas
+      description: Requires authentication but no active tenant because the catalog is global metadata.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Node types supported by this API version
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/NodeDescriptor' }
+        '401': { description: Missing or invalid access token }
   /health:
     get:
       operationId: getHealth
@@ -185,6 +200,59 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    NodeDescriptor:
+      type: object
+      additionalProperties: false
+      required: [nodeType, nodeVersion, displayName, category, configSchema, inputPorts, outputPorts, defaultTimeoutSeconds, defaultRetryPolicy, idempotency, hasSideEffects, validationRules]
+      properties:
+        nodeType: { type: string }
+        nodeVersion: { type: string }
+        displayName: { type: string }
+        category: { type: string }
+        configSchema: { type: object, description: JSON Schema 2020-12 for the node config object }
+        inputPorts:
+          type: array
+          items: { $ref: '#/components/schemas/NodePort' }
+        outputPorts:
+          type: array
+          items: { $ref: '#/components/schemas/NodePort' }
+        defaultTimeoutSeconds: { type: [integer, 'null'], minimum: 1 }
+        defaultRetryPolicy: { oneOf: [{ $ref: '#/components/schemas/NodeRetryPolicy' }, { type: 'null' }] }
+        idempotency: { oneOf: [{ $ref: '#/components/schemas/NodeIdempotency' }, { type: 'null' }] }
+        hasSideEffects: { type: boolean }
+        validationRules:
+          type: array
+          items: { type: string }
+    NodePort:
+      type: object
+      additionalProperties: false
+      required: [name, displayName, description]
+      properties:
+        name: { type: string }
+        displayName: { type: string }
+        description: { type: string }
+    NodeRetryPolicy:
+      type: object
+      additionalProperties: false
+      required: [maxAttempts, backoff, jitter, honorsRetryAfter]
+      properties:
+        maxAttempts: { type: integer, minimum: 1 }
+        backoff: { type: string, enum: [exponential] }
+        jitter: { type: boolean }
+        honorsRetryAfter: { type: boolean }
+    NodeIdempotency:
+      type: object
+      additionalProperties: false
+      required: [strategy, idempotentHttpMethods, nonIdempotentHttpMethods, description]
+      properties:
+        strategy: { type: string, enum: [ByHttpMethod] }
+        idempotentHttpMethods:
+          type: array
+          items: { type: string }
+        nonIdempotentHttpMethods:
+          type: array
+          items: { type: string }
+        description: { type: string }
     ProblemDetails:
       type: object
       required: [title, status]

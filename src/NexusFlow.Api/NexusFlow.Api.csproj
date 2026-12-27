@@ -12,6 +12,7 @@
     <PackageReference Include="Microsoft.OpenApi" Version="2.7.6" />
     <ProjectReference Include="../NexusFlow.Domain/NexusFlow.Domain.csproj" />
     <ProjectReference Include="../NexusFlow.Validator/NexusFlow.Validator.csproj" />
+    <ProjectReference Include="../NexusFlow.NodeRegistry/NexusFlow.NodeRegistry.csproj" />
     <ProjectReference Include="../NexusFlow.ExecutionCore/NexusFlow.ExecutionCore.csproj" />
     <ProjectReference Include="../NexusFlow.ServiceDefaults/NexusFlow.ServiceDefaults.csproj" />
     <ProjectReference Include="../NexusFlow.Persistence/NexusFlow.Persistence.csproj" />

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexusflow.dev/node-schemas/Delay/1.0",
+  "title": "Delay configuration",
+  "type": "object",
+  "required": ["durationSeconds"],
+  "properties": {
+    "durationSeconds": { "type": "integer", "minimum": 1, "maximum": 86400 },
+    "errorPolicy": { "type": "string", "enum": ["Fail", "Continue"], "default": "Fail" }
+  },
+  "additionalProperties": false
+}

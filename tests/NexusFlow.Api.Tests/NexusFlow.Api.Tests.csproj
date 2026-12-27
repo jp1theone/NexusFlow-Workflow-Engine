@@ -16,5 +16,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/NexusFlow.Api/NexusFlow.Api.csproj" />
+    <ProjectReference Include="../../src/NexusFlow.NodeRegistry/NexusFlow.NodeRegistry.csproj" />
   </ItemGroup>
 </Project>

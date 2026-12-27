@@ -24,6 +24,7 @@
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 100 },
         "type": { "type": "string", "enum": ["ManualTrigger", "WebhookTrigger", "Condition", "Transform", "ForEach", "Merge", "Delay", "HttpRequest", "End"] },
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$", "default": "1.0", "description": "Node implementation version. Omitted for legacy workflows, interpreted as 1.0." },
         "config": { "type": "object" }
       }
     },

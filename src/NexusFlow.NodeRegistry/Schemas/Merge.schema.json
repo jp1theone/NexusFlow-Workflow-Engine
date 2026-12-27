@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexusflow.dev/node-schemas/Merge/1.0",
+  "title": "Merge configuration",
+  "type": "object",
+  "properties": {
+    "policy": { "type": "string", "enum": ["All"], "default": "All" },
+    "onBranchFailure": { "type": "string", "enum": ["FailFast", "WaitAll"], "default": "FailFast" },
+    "errorPolicy": { "type": "string", "enum": ["Fail", "Continue"], "default": "Fail" }
+  },
+  "additionalProperties": false
+}

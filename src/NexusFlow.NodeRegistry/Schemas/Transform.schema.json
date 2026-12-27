@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexusflow.dev/node-schemas/Transform/1.0",
+  "title": "Transform configuration",
+  "type": "object",
+  "properties": {
+    "label": { "type": "string", "maxLength": 200 },
+    "errorPolicy": { "type": "string", "enum": ["Fail", "Continue"], "default": "Fail" }
+  },
+  "additionalProperties": false
+}

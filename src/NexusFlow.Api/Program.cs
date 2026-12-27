@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.IdentityModel.Tokens;
 using NexusFlow.Api.Authentication;
+using NexusFlow.Api.NodeTypes;
 using NexusFlow.Persistence;
 using Npgsql;
 using NexusFlow.Api.Workflows;
+using NexusFlow.NodeRegistry;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
@@ -45,6 +47,7 @@ else
         });
 }
 builder.Services.AddAuthorization();
+builder.Services.AddSingleton<INodeRegistry, BuiltInNodeRegistry>();
 builder.Services.AddProblemDetails();
 
 var connectionString = builder.Configuration.GetConnectionString("nexusflow");
@@ -99,6 +102,7 @@ if (app.Services.GetService<TenantMembershipRepository>() is not null)
 }
 app.UseAuthorization();
 app.MapDefaultEndpoints();
+app.MapNodeTypeEndpoints();
 if (app.Services.GetService<WorkflowRepository>() is not null)
     app.MapWorkflowEndpoints();
 

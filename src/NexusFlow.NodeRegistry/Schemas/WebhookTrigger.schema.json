@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexusflow.dev/node-schemas/WebhookTrigger/1.0",
+  "title": "Webhook Trigger configuration",
+  "type": "object",
+  "properties": {},
+  "additionalProperties": false
+}

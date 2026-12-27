@@ -13,6 +13,14 @@ public sealed class TenantMembershipMiddleware(RequestDelegate next)
             return;
         }
 
+        // The authenticated node catalog is global metadata and does not operate on tenant data.
+        if (HttpMethods.IsGet(context.Request.Method)
+            && string.Equals(context.Request.Path.Value, "/api/v1/node-types", StringComparison.OrdinalIgnoreCase))
+        {
+            await next(context).ConfigureAwait(false);
+            return;
+        }
+
         if (context.User.Identity?.IsAuthenticated != true)
         {
             await Results.Problem(statusCode: StatusCodes.Status401Unauthorized, title: "A valid access token is required.")

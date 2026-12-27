@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexusflow.dev/node-schemas/ManualTrigger/1.0",
+  "title": "Manual Trigger configuration",
+  "type": "object",
+  "properties": {
+    "inputSchema": { "type": "object", "description": "Optional JSON Schema 2020-12 for the manual trigger payload." }
+  },
+  "additionalProperties": false
+}
