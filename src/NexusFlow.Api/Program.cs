@@ -103,3 +103,5 @@ if (app.Services.GetService<WorkflowRepository>() is not null)
     app.MapWorkflowEndpoints();
 
 app.Run();
+
+public partial class Program { }

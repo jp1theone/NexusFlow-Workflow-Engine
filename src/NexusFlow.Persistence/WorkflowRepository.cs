@@ -15,11 +15,15 @@ public sealed class WorkflowRepository(NpgsqlDataSource dataSource)
     {
         await using var connection = await dataSource.OpenConnectionAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
-        await using (var setup = new NpgsqlCommand(
-            "SET LOCAL ROLE nexusflow_app; SELECT set_config('app.subject_id', @subject, true)", connection, transaction))
+        await using (var setRole = new NpgsqlCommand("SET LOCAL ROLE nexusflow_app", connection, transaction))
         {
-            setup.Parameters.AddWithValue("subject", subject);
-            await setup.ExecuteNonQueryAsync(ct);
+            await setRole.ExecuteNonQueryAsync(ct);
+        }
+        await using (var setSubject = new NpgsqlCommand(
+                         "SELECT set_config('app.subject_id', @subject, true)", connection, transaction))
+        {
+            setSubject.Parameters.AddWithValue("subject", subject);
+            await setSubject.ExecuteNonQueryAsync(ct);
         }
         await using var command = new NpgsqlCommand("""
             SELECT t.tenant_id, t.display_name, m.role FROM tenants t

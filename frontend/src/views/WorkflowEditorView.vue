@@ -121,17 +121,40 @@ function typeLabel(type: WorkflowNodeType) {
 <template>
   <main class="workspace">
     <aside class="palette-panel">
-      <section v-if="session.tenantId" class="workflow-list">
-        <div class="section-eyebrow">WORKFLOWS</div>
-        <button class="button-secondary" type="button" :disabled="busy || !canEdit" @click="newWorkflow">
+      <section
+        v-if="session.tenantId"
+        class="workflow-list"
+      >
+        <div class="section-eyebrow">
+          WORKFLOWS
+        </div>
+        <button
+          class="button-secondary"
+          type="button"
+          :disabled="busy || !canEdit"
+          @click="newWorkflow"
+        >
           Nuevo borrador
         </button>
-        <button v-for="item in workflows" :key="item.workflowId" class="palette-node" type="button"
-          :disabled="busy" @click="openWorkflow(item.workflowId)">
+        <button
+          v-for="item in workflows"
+          :key="item.workflowId"
+          class="palette-node"
+          type="button"
+          :disabled="busy"
+          @click="openWorkflow(item.workflowId)"
+        >
           {{ item.name }}
         </button>
-        <button v-if="nextCursor" class="button-secondary" type="button" :disabled="busy"
-          @click="perform(() => refreshList(true))">Más</button>
+        <button
+          v-if="nextCursor"
+          class="button-secondary"
+          type="button"
+          :disabled="busy"
+          @click="perform(() => refreshList(true))"
+        >
+          Más
+        </button>
       </section>
       <div class="section-eyebrow">
         CONSTRUCTOR
@@ -206,7 +229,13 @@ function typeLabel(type: WorkflowNodeType) {
         </div>
       </div>
 
-      <p v-if="message" class="workflow-message" role="status">{{ message }}</p>
+      <p
+        v-if="message"
+        class="workflow-message"
+        role="status"
+      >
+        {{ message }}
+      </p>
 
       <div
         class="canvas-frame"
@@ -224,22 +253,34 @@ function typeLabel(type: WorkflowNodeType) {
         >
           <template #node-default="{ data }">
             <div class="workflow-node-card">
-              <Handle type="target" :position="Position.Left" />
+              <Handle
+                type="target"
+                :position="Position.Left"
+              />
               <span class="node-card-kicker">{{ data.workflowType }}</span>
               <span class="node-card-label">{{ data.label }}</span>
-              <Handle type="source" :position="Position.Right" />
+              <Handle
+                type="source"
+                :position="Position.Right"
+              />
             </div>
           </template>
           <template #node-input="{ data }">
             <div class="workflow-node-card trigger-card">
               <span class="node-card-kicker">TRIGGER</span>
               <span class="node-card-label">{{ data.label }}</span>
-              <Handle type="source" :position="Position.Right" />
+              <Handle
+                type="source"
+                :position="Position.Right"
+              />
             </div>
           </template>
           <template #node-output="{ data }">
             <div class="workflow-node-card end-card">
-              <Handle type="target" :position="Position.Left" />
+              <Handle
+                type="target"
+                :position="Position.Left"
+              />
               <span class="node-card-kicker">FIN</span>
               <span class="node-card-label">{{ data.label }}</span>
             </div>

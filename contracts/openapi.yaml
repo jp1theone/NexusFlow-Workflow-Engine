@@ -172,11 +172,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/WorkflowDraft' }
-        '400': { description: Invalid definition or missing or invalid If-Match }
-        '403': { description: Membership or editing permission required }
         '400': { description: Invalid workflow definition }
         '401': { description: Missing or invalid access token }
-        '403': { description: User is not a member of the selected tenant }
+        '403': { description: Membership or editing permission required }
         '404': { description: Workflow does not exist in the selected tenant }
         '412': { description: If-Match does not match the current draft ETag }
       security: [{ bearerAuth: [] }]
