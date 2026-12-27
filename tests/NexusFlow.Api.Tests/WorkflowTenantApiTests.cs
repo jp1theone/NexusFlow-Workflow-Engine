@@ -44,6 +44,11 @@ public sealed class WorkflowTenantApiTests
                 }));
         });
         _client = _factory.CreateClient();
+        using (var health = await _client.GetAsync("/health"))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, health.StatusCode,
+                "Starting the API should apply the initial tenant schema migration.");
+        }
 
         _tenantA = Guid.NewGuid();
         _tenantB = Guid.NewGuid();
