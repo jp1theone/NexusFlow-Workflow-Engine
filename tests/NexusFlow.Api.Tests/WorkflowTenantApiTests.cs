@@ -36,6 +36,8 @@ public sealed class WorkflowTenantApiTests
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Development");
+            builder.UseSetting("ConnectionStrings:nexusflow", _postgres.GetConnectionString());
+            builder.UseSetting("Authentication:Development:AllowHeaderIdentity", "true");
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
                 new Dictionary<string, string?>
                 {
